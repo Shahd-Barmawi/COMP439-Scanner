@@ -40,6 +40,28 @@ public class LexicalAnalyzer {
         return ch >= '0' && ch <= '9';
     }
 
+    private boolean isWhitespace(int ch) {
+
+        return ch == ' '
+                || ch == '\t'
+                || ch == '\n'
+                || ch == '\r';
+    }
+
+    private boolean isOperator(int ch) {
+
+        return ch == '+'
+                || ch == '-'
+                || ch == '*'
+                || ch == '/'
+                || ch == '='
+                || ch == '<'
+                || ch == '>'
+                || ch == '!'
+                || ch == '&'
+                || ch == '|';
+    }
+
     private void reportError(String code, int errorLine,
                              String lexeme) {
 
@@ -63,6 +85,7 @@ public class LexicalAnalyzer {
                 || currentChar == '_') {
 
             if (currentChar == '_' && nextChar == '_') {
+
                 consecutiveUnderscores = true;
             }
 
@@ -183,56 +206,114 @@ public class LexicalAnalyzer {
         );
     }
 
-    private void printToken(Token token) {
+    private Token scanSymbol() throws IOException {
 
-        if (token != null) {
+        int startLine = line;
 
-            System.out.printf(
-                "%-6d %-6d %-20s %-6d %s%n",
-                token.getIndex(),
-                token.getLine(),
-                token.getLexeme(),
-                token.getId(),
-                token.getType()
+        String first = String.valueOf((char) currentChar);
+
+        if (nextChar != -1) {
+
+            String pair = first + (char) nextChar;
+
+            Integer pairId = TokenTable.getSpecialSymbolId(pair);
+
+            if (pairId != null) {
+
+                readChar();
+                readChar();
+
+                return new Token(
+                    ++tokenIndex,
+                    startLine,
+                    pair,
+                    pairId,
+                    "special symbol"
+                );
+            }
+
+            if (isOperator(currentChar)
+                    && isOperator(nextChar)) {
+
+                reportError("E5", startLine, pair);
+
+                readChar();
+                readChar();
+
+                return null;
+            }
+        }
+
+        Integer id = TokenTable.getSpecialSymbolId(first);
+
+        readChar();
+
+        if (id != null) {
+
+            return new Token(
+                ++tokenIndex,
+                startLine,
+                first,
+                id,
+                "special symbol"
             );
+        }
+
+        reportError("E1", startLine, first);
+
+        return null;
+    }
+
+    private void skipComment() throws IOException {
+
+        while (currentChar != '\n'
+                && currentChar != '\r'
+                && currentChar != -1) {
+
+            readChar();
         }
     }
 
-    public void testTokens() throws IOException {
+    public Token getToken() throws IOException {
 
         while (currentChar != -1) {
 
+            if (isWhitespace(currentChar)) {
+
+                readChar();
+
+                continue;
+            }
+
+            if (currentChar == '-' && nextChar == '-') {
+
+                skipComment();
+
+                continue;
+            }
+
+            Token token;
+
             if (isLetter(currentChar)) {
 
-                printToken(scanName());
+                token = scanName();
 
             } else if (isDigit(currentChar)) {
 
-                printToken(scanNumber());
-
-            } else if (currentChar == '.'
-                    && nextChar == '.') {
-
-                int startLine = line;
-
-                readChar();
-                readChar();
-
-                printToken(
-                    new Token(
-                        ++tokenIndex,
-                        startLine,
-                        "..",
-                        65,
-                        "special symbol"
-                    )
-                );
+                token = scanNumber();
 
             } else {
 
-                readChar();
+                token = scanSymbol();
+            }
+
+            if (token != null) {
+
+                return token;
             }
         }
+
+        return null;
     }
 
     public void close() throws IOException {
