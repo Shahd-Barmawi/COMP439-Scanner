@@ -1,0 +1,21 @@
+procedure Main is
+   count, i : integer := 0;
+   rate : constant float := 2.5;
+   done : boolean;
+begin
+   get(count); -- read a number
+   for i in 1 .. count loop
+      if i mod 2 = 0 then
+         put(i, i * i);
+      elsif i > 10 then
+         null;
+      else
+         done := true;
+      end if;
+   end loop;
+   while count > 0 loop
+      count := count - 1;
+   end loop;
+   put(rate * 2.0);
+   put_line;
+end Main;

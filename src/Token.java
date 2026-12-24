@@ -1,10 +1,10 @@
 public class Token {
 
-    private int index;
-    private int line;
-    private String lexeme;
-    private int id;
-    private String type;
+    private final int index;
+    private final int line;
+    private final String lexeme;
+    private final int id;
+    private final String type;
 
     public Token(int index, int line, String lexeme,
                  int id, String type) {

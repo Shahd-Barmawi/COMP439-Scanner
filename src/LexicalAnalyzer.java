@@ -3,7 +3,7 @@ import java.io.IOException;
 
 public class LexicalAnalyzer {
 
-    private FileReader reader;
+    private final FileReader reader;
 
     private int currentChar;
     private int nextChar;
@@ -20,8 +20,8 @@ public class LexicalAnalyzer {
     }
 
     private void readChar() throws IOException {
-
-        if (currentChar == '\n') {
+        if (currentChar == '\n'
+                || (currentChar == '\r' && nextChar != '\n')) {
             line++;
         }
 
@@ -63,13 +63,12 @@ public class LexicalAnalyzer {
     }
 
     private void reportError(String code, int errorLine,
-                             String lexeme) {
+            String lexeme) {
 
         System.out.println(
-            "Error " + code
-            + " | Line: " + errorLine
-            + " | Symbol: " + lexeme
-        );
+                "Error " + code
+                        + " | Line: " + errorLine
+                        + " | Symbol: " + lexeme);
     }
 
     private Token scanName() throws IOException {
@@ -121,12 +120,11 @@ public class LexicalAnalyzer {
         if (id != null) {
 
             return new Token(
-                ++tokenIndex,
-                startLine,
-                word,
-                id,
-                "reserved word"
-            );
+                    ++tokenIndex,
+                    startLine,
+                    word,
+                    id,
+                    "reserved word");
         }
 
         id = TokenTable.getStandardIdentifierId(word);
@@ -134,21 +132,19 @@ public class LexicalAnalyzer {
         if (id != null) {
 
             return new Token(
-                ++tokenIndex,
-                startLine,
-                word,
-                id,
-                "standard identifier"
-            );
+                    ++tokenIndex,
+                    startLine,
+                    word,
+                    id,
+                    "standard identifier");
         }
 
         return new Token(
-            ++tokenIndex,
-            startLine,
-            word,
-            40,
-            "name"
-        );
+                ++tokenIndex,
+                startLine,
+                word,
+                40,
+                "name");
     }
 
     private Token scanNumber() throws IOException {
@@ -173,10 +169,9 @@ public class LexicalAnalyzer {
             if (!isDigit(currentChar)) {
 
                 reportError(
-                    "E4",
-                    startLine,
-                    lexeme.toString()
-                );
+                        "E4",
+                        startLine,
+                        lexeme.toString());
 
                 return null;
             }
@@ -189,21 +184,19 @@ public class LexicalAnalyzer {
             }
 
             return new Token(
-                ++tokenIndex,
-                startLine,
-                lexeme.toString(),
-                42,
-                "float-value"
-            );
+                    ++tokenIndex,
+                    startLine,
+                    lexeme.toString(),
+                    42,
+                    "float-value");
         }
 
         return new Token(
-            ++tokenIndex,
-            startLine,
-            lexeme.toString(),
-            41,
-            "integer-value"
-        );
+                ++tokenIndex,
+                startLine,
+                lexeme.toString(),
+                41,
+                "integer-value");
     }
 
     private Token scanSymbol() throws IOException {
@@ -224,12 +217,11 @@ public class LexicalAnalyzer {
                 readChar();
 
                 return new Token(
-                    ++tokenIndex,
-                    startLine,
-                    pair,
-                    pairId,
-                    "special symbol"
-                );
+                        ++tokenIndex,
+                        startLine,
+                        pair,
+                        pairId,
+                        "special symbol");
             }
 
             if (isOperator(currentChar)
@@ -251,12 +243,11 @@ public class LexicalAnalyzer {
         if (id != null) {
 
             return new Token(
-                ++tokenIndex,
-                startLine,
-                first,
-                id,
-                "special symbol"
-            );
+                    ++tokenIndex,
+                    startLine,
+                    first,
+                    id,
+                    "special symbol");
         }
 
         reportError("E1", startLine, first);

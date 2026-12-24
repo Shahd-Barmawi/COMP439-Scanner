@@ -1,0 +1,10 @@
+-- This is a comment
+-- @ # $ % == ++
+-- a__b x_ 12.
+-- procedure begin end
+begin -- comment
+x:=10;-- comment
+--
+----
+-- 1..10
+end
