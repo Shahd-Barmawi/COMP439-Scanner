@@ -1,0 +1,14 @@
+procedure is begin end constant
+integer float boolean null
+if then elsif else while loop for in
+mod rem true false
+
+get put put_line
+
+myName x1 total_price
+
+123 0 99999
+12.5 0.0 123.456
+
++ - * / = /= < <= > >=
+:= : ; , . .. ( )
