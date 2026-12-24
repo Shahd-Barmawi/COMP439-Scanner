@@ -7,14 +7,14 @@ public class Main {
         try {
 
             LexicalAnalyzer scanner =
-                    new LexicalAnalyzer("tests/names.txt");
+                    new LexicalAnalyzer("tests/numbers.txt");
 
             System.out.printf(
                 "%-6s %-6s %-20s %-6s %s%n",
                 "Index", "Line", "Token", "ID", "Type"
             );
 
-            scanner.testNames();
+            scanner.testTokens();
 
             scanner.close();
 

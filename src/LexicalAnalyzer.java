@@ -40,7 +40,6 @@ public class LexicalAnalyzer {
         return ch >= '0' && ch <= '9';
     }
 
-    // Report lexical errors
     private void reportError(String code, int errorLine,
                              String lexeme) {
 
@@ -64,7 +63,6 @@ public class LexicalAnalyzer {
                 || currentChar == '_') {
 
             if (currentChar == '_' && nextChar == '_') {
-
                 consecutiveUnderscores = true;
             }
 
@@ -130,41 +128,105 @@ public class LexicalAnalyzer {
         );
     }
 
-    public void testReading() throws IOException {
+    private Token scanNumber() throws IOException {
 
-        while (currentChar != -1) {
+        StringBuilder lexeme = new StringBuilder();
 
-            if (currentChar != '\n' && currentChar != '\r') {
+        int startLine = line;
 
-                System.out.println(
-                    "Line: " + line
-                    + " | Character: " + (char) currentChar
-                );
-            }
+        while (isDigit(currentChar)) {
+
+            lexeme.append((char) currentChar);
 
             readChar();
         }
+
+        if (currentChar == '.' && nextChar != '.') {
+
+            lexeme.append((char) currentChar);
+
+            readChar();
+
+            if (!isDigit(currentChar)) {
+
+                reportError(
+                    "E4",
+                    startLine,
+                    lexeme.toString()
+                );
+
+                return null;
+            }
+
+            while (isDigit(currentChar)) {
+
+                lexeme.append((char) currentChar);
+
+                readChar();
+            }
+
+            return new Token(
+                ++tokenIndex,
+                startLine,
+                lexeme.toString(),
+                42,
+                "float-value"
+            );
+        }
+
+        return new Token(
+            ++tokenIndex,
+            startLine,
+            lexeme.toString(),
+            41,
+            "integer-value"
+        );
     }
 
-    public void testNames() throws IOException {
+    private void printToken(Token token) {
+
+        if (token != null) {
+
+            System.out.printf(
+                "%-6d %-6d %-20s %-6d %s%n",
+                token.getIndex(),
+                token.getLine(),
+                token.getLexeme(),
+                token.getId(),
+                token.getType()
+            );
+        }
+    }
+
+    public void testTokens() throws IOException {
 
         while (currentChar != -1) {
 
             if (isLetter(currentChar)) {
 
-                Token token = scanName();
+                printToken(scanName());
 
-                if (token != null) {
+            } else if (isDigit(currentChar)) {
 
-                    System.out.printf(
-                        "%-6d %-6d %-20s %-6d %s%n",
-                        token.getIndex(),
-                        token.getLine(),
-                        token.getLexeme(),
-                        token.getId(),
-                        token.getType()
-                    );
-                }
+                printToken(scanNumber());
+
+            } else if (currentChar == '.'
+                    && nextChar == '.') {
+
+                int startLine = line;
+
+                readChar();
+                readChar();
+
+                printToken(
+                    new Token(
+                        ++tokenIndex,
+                        startLine,
+                        "..",
+                        65,
+                        "special symbol"
+                    )
+                );
 
             } else {
 
