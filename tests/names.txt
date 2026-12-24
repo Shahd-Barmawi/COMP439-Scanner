@@ -1,0 +1,10 @@
+procedure Main IS
+begin
+    count total_price x12
+    GET put PUT_LINE
+    total__price
+    value_
+    a_b_c
+    integer FLOAT boolean
+    TRUE false
+end
