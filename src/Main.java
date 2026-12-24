@@ -1,28 +1,21 @@
+import java.io.IOException;
+
 public class Main {
 
     public static void main(String[] args) {
 
-        
-        System.out.println(TokenTable.getReservedWordId("begin"));
-        System.out.println(TokenTable.getReservedWordId("BEGIN"));
-        System.out.println(TokenTable.getReservedWordId("count"));
+        try {
 
-        
-        System.out.println(TokenTable.getStandardIdentifierId("put_line"));
-        System.out.println(TokenTable.getStandardIdentifierId("PUT_LINE"));
+            LexicalAnalyzer scanner =
+                    new LexicalAnalyzer("tests/sample.txt");
 
-        
-        System.out.println(TokenTable.getSpecialSymbolId(":="));
-        System.out.println(TokenTable.getSpecialSymbolId(".."));
-        System.out.println(TokenTable.getSpecialSymbolId("++"));
+            scanner.testReading();
 
-        
-        Token token = new Token(1, 1, "Main", 40, "name");
+            scanner.close();
 
-        System.out.println(token.getIndex());
-        System.out.println(token.getLine());
-        System.out.println(token.getLexeme());
-        System.out.println(token.getId());
-        System.out.println(token.getType());
+        } catch (IOException e) {
+
+            System.out.println(e.getMessage());
+        }
     }
 }
